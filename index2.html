@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una carta para ti</title>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:   #d4a843;
+    --cream:  #f5ecd7;
+    --paper:  #eee0bc;
+    --ink:    #2a1808;
+    --fire1:  #ff9900;
+    --fire2:  #ff4400;
+    --moon:   #fff6cc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    height: 100vh;
+    background: linear-gradient(180deg, #060a15 0%, #0e1525 40%, #1a1408 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'IM Fell English', serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ─── CANVAS ESTRELLAS ─── */
+  #canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── VÍA LÁCTEA ─── */
+  .via-lactea {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 140% 40% at 60% 30%,
+        rgba(180,160,255,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── LUNA ─── */
+  .luna-wrapper {
+    position: fixed;
+    top: 44px;
+    right: 80px;
+    z-index: 2;
+  }
+  .luna {
+    width: 110px;
+    height: 110px;
+    background: radial-gradient(circle at 38% 38%, #fffbe8, #ffe99a 50%, #e8c84a);
+    border-radius: 50%;
+    box-shadow:
+      0 0 40px rgba(255,240,180,0.55),
+      0 0 100px rgba(255,220,100,0.2),
+      0 0 180px rgba(255,200,80,0.08);
+    animation: lunabrillo 6s ease-in-out infinite alternate;
+  }
+  .luna::before {
+    content: '';
+    position: absolute;
+    width: 22px; height: 22px;
+    background: rgba(200,170,60,0.25);
+    border-radius: 50%;
+    top: 22px; left: 30px;
+    box-shadow: 30px 18px 0 8px rgba(200,170,60,0.12);
+  }
+  /* reflejo tenue en el suelo */
+  .luna-reflejo {
+    position: absolute;
+    bottom: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 120px;
+    background: linear-gradient(to bottom, rgba(255,240,150,0.18), transparent);
+    filter: blur(6px);
+  }
+  @keyframes lunabrillo {
+    from { box-shadow: 0 0 40px rgba(255,240,180,0.45), 0 0 100px rgba(255,220,100,0.15), 0 0 180px rgba(255,200,80,0.06); }
+    to   { box-shadow: 0 0 60px rgba(255,240,180,0.75), 0 0 140px rgba(255,220,100,0.30), 0 0 220px rgba(255,200,80,0.12); }
+  }
+
+  /* ─── SILUETA PAISAJE ─── */
+  .paisaje {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 220px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .paisaje svg { width: 100%; height: 100%; }
+
+  /* ─── FOGATA ─── */
+  .fogata-wrapper {
+    position: fixed;
+    bottom: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .llamas {
+    position: relative;
+    width: 54px;
+    height: 70px;
+  }
+  .llama {
+    position: absolute;
+    bottom: 0;
+    border-radius: 50% 50% 20% 20%;
+    filter: blur(2px);
+    transform-origin: bottom center;
+  }
+  .llama-1 {
+    width: 24px; height: 55px;
+    left: 50%; transform: translateX(-50%);
+    background: linear-gradient(to top, var(--fire1), #ffee00, transparent);
+    animation: l1 0.9s ease-in-out infinite alternate;
+  }
+  .llama-2 {
+    width: 34px; height: 44px;
+    left: 10px;
+    background: linear-gradient(to top, var(--fire2), var(--fire1), transparent);
+    animation: l2 0.7s ease-in-out infinite alternate;
+  }
+  .llama-3 {
+    width: 30px; height: 38px;
+    right: 8px;
+    background: linear-gradient(to top, #cc3300, var(--fire1), transparent);
+    animation: l3 0.8s ease-in-out infinite alternate;
+  }
+  .llama-4 {
+    width: 18px; height: 28px;
+    left: 50%; transform: translateX(-50%);
+    background: linear-gradient(to top, #ffee44, white, transparent);
+    filter: blur(1px);
+    animation: l4 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes l1 { from{transform:translateX(-50%) scaleY(1) skewX(0deg)} to{transform:translateX(-50%) scaleY(1.1) skewX(4deg)} }
+  @keyframes l2 { from{transform:scaleY(1) skewX(-3deg)} to{transform:scaleY(0.9) skewX(5deg)} }
+  @keyframes l3 { from{transform:scaleY(0.95) skewX(3deg)} to{transform:scaleY(1.08) skewX(-4deg)} }
+  @keyframes l4 { from{transform:translateX(-50%) scaleY(1)} to{transform:translateX(-50%) scaleY(1.15)} }
+
+  .brasas {
+    width: 60px; height: 10px;
+    background: radial-gradient(ellipse, #ff6600, #cc2200 50%, transparent 80%);
+    filter: blur(3px);
+    animation: brasas 1.2s ease-in-out infinite alternate;
+    border-radius: 50%;
+    margin-top: -4px;
+  }
+  @keyframes brasas {
+    from{opacity:0.7;transform:scaleX(0.9)}
+    to{opacity:1;transform:scaleX(1.1)}
+  }
+  .troncos {
+    width: 70px; height: 12px;
+    background: linear-gradient(to right, #3d1c00, #6b3210, #3d1c00);
+    border-radius: 3px;
+    box-shadow: 0 4px 14px rgba(200,80,0,0.6);
+  }
+  /* halo de luz de la fogata */
+  .fogata-halo {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 300px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255,130,0,0.1) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 3;
+    animation: halo 1s ease-in-out infinite alternate;
+  }
+  @keyframes halo {
+    from{opacity:0.6}
+    to{opacity:1}
+  }
+
+  /* ─── PARTÍCULAS CHISPAS ─── */
+  .chispa {
+    position: fixed;
+    pointer-events: none;
+    z-index: 5;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: #ffcc44;
+    animation: chispa linear infinite;
+  }
+  @keyframes chispa {
+    0%   { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-80px) translateX(var(--dx)); }
+  }
+
+  /* ─── SOBRE ─── */
+  .escena-sobre {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    transition: opacity 0.8s, transform 0.8s;
+  }
+
+  .sobre-wrapper {
+    position: relative;
+    width: 320px;
+    height: 200px;
+    cursor: pointer;
+    filter:
+      drop-shadow(0 20px 50px rgba(0,0,0,0.9))
+      drop-shadow(0 0 30px rgba(255,160,60,0.15));
+    transition: transform 0.4s cubic-bezier(.22,.68,0,1.2), filter 0.4s;
+  }
+  .sobre-wrapper:hover {
+    transform: translateY(-8px) scale(1.03);
+    filter:
+      drop-shadow(0 30px 60px rgba(0,0,0,0.95))
+      drop-shadow(0 0 50px rgba(255,160,60,0.3));
+  }
+
+  .sobre-body {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #d8c49a 0%, #c4a870 60%, #b09050 100%);
+    border-radius: 4px 4px 6px 6px;
+  }
+  .sobre-body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 50%);
+  }
+  .solapa-left  { position:absolute; bottom:0; left:0;  border-bottom:108px solid #b89050; border-right:160px solid transparent; border-radius:0 0 0 4px; }
+  .solapa-right { position:absolute; bottom:0; right:0; border-bottom:108px solid #a88040; border-left:160px solid transparent; border-radius:0 0 4px 0; }
+  .solapa-bottom{ position:absolute; bottom:0; left:0; right:0; height:0; border-left:160px solid transparent; border-right:160px solid transparent; border-bottom:112px solid #c4a070; z-index:2; }
+  .solapa-top   { position:absolute; top:0; left:0; right:0; height:0; border-left:160px solid transparent; border-right:160px solid transparent; border-top:120px solid #b8925a; z-index:3; filter:drop-shadow(0 4px 5px rgba(0,0,0,0.25)); }
+
+  .sello {
+    position: absolute;
+    width: 62px; height: 62px;
+    background: radial-gradient(circle at 35% 35%, #c53030, #8b1a1a 60%, #550a0a);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow:
+      0 0 0 2px rgba(212,168,67,0.7),
+      0 0 0 4px rgba(139,26,26,0.4),
+      0 6px 20px rgba(0,0,0,0.8),
+      inset 0 2px 4px rgba(255,255,255,0.12);
+  }
+  .sello svg { width: 34px; height: 34px; }
+
+  .sobre-borde {
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(212,168,67,0.22);
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .sobre-label {
+    position: absolute;
+    bottom: 22px;
+    width: 100%;
+    text-align: center;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: rgba(44,24,8,0.6);
+    letter-spacing: 0.12em;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .leyenda {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(212,168,67,0.55);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    animation: pulso 2.5s ease-in-out infinite;
+  }
+  @keyframes pulso { 0%,100%{opacity:0.35} 50%{opacity:0.9} }
+
+  /* ─── CARTA ─── */
+  .carta-escena {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 16px;
+    overflow-y: auto;
+    background: rgba(6,10,21,0.5);
+    backdrop-filter: blur(2px);
+    animation: fondoAparece 0.8s ease both;
+  }
+  @keyframes fondoAparece { from{opacity:0} to{opacity:1} }
+
+  .carta {
+    width: 100%;
+    max-width: 580px;
+    background: var(--paper);
+    position: relative;
+    border-radius: 1px;
+    padding: 56px 48px 48px;
+    box-shadow:
+      0 0 0 1px rgba(170,130,70,0.3),
+      0 50px 120px rgba(0,0,0,0.97),
+      0 0 100px rgba(255,160,60,0.07),
+      inset 0 0 80px rgba(180,130,60,0.04);
+    animation: desplegar 1s cubic-bezier(.16,1,.3,1) both;
+    transform-origin: top center;
+    margin: auto;
+  }
+  @keyframes desplegar {
+    from{opacity:0;transform:translateY(-30px) scaleY(0.88)}
+    to{opacity:1;transform:translateY(0) scaleY(1)}
+  }
+
+  /* Rayado */
+  .carta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg, transparent, transparent 30px,
+      rgba(160,120,70,0.1) 30px, rgba(160,120,70,0.1) 31px
+    );
+    pointer-events: none; border-radius: inherit;
+  }
+  /* Margen */
+  .carta::after {
+    content: '';
+    position: absolute;
+    top: 44px; bottom: 44px; left: 44px;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(180,80,80,0.3) 20%, rgba(180,80,80,0.3) 80%, transparent);
+    pointer-events: none;
+  }
+
+  /* Ornamentos */
+  .orn {
+    position: absolute;
+    width: 38px; height: 38px;
+    opacity: 0.3;
+    fill: none;
+    stroke: #8b6a14;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+  .orn-tl { top: 10px; left: 10px; }
+  .orn-tr { top: 10px; right: 10px; transform: scaleX(-1); }
+  .orn-bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+  .orn-br { bottom: 10px; right: 10px; transform: scale(-1); }
+
+  .carta-fecha {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 12.5px;
+    color: rgba(42,24,8,0.45);
+    letter-spacing: 0.07em;
+    margin-bottom: 26px;
+    text-align: right;
+  }
+  .carta-titulo {
+    font-family: 'Pinyon Script', cursive;
+    font-size: 50px;
+    color: var(--ink);
+    text-align: center;
+    margin-bottom: 4px;
+    line-height: 1.1;
+  }
+  .carta-sub {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: rgba(42,24,8,0.38);
+    font-style: italic;
+    font-size: 12.5px;
+    letter-spacing: 0.28em;
+    margin-bottom: 30px;
+  }
+  .divisor {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    color: rgba(180,130,50,0.55);
+    font-size: 17px;
+  }
+  .divisor::before,.divisor::after {
+    content:'';flex:1;height:1px;
+    background:linear-gradient(to right,transparent,rgba(180,130,50,0.4));
+  }
+  .divisor::after{background:linear-gradient(to left,transparent,rgba(180,130,50,0.4))}
+
+  .carta-cuerpo {
+    font-family: 'IM Fell English', serif;
+    font-size: 17px;
+    line-height: 2;
+    color: var(--ink);
+    min-height: 160px;
+    position: relative;
+    z-index: 1;
+    white-space: pre-wrap;
+  }
+  .cursor {
+    display: inline-block;
+    width: 2px; height: 1.05em;
+    background: var(--ink);
+    margin-left: 1px;
+    vertical-align: text-bottom;
+    animation: blink 0.75s step-end infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  .carta-firma {
+    margin-top: 48px;
+    text-align: right;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 1.2s, transform 1.2s;
+  }
+  .carta-firma.visible {
+    opacity: 1; transform: translateY(0);
+  }
+  .carta-firma-linea {
+    display: inline-block;
+    width: 140px; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(42,24,8,0.4));
+    margin-bottom: 6px;
+  }
+  .carta-firma-texto {
+    display: block;
+    font-family: 'Pinyon Script', cursive;
+    font-size: 40px;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  /* ─── MENSAJE FINAL ─── */
+  .mensaje-final {
+    position: fixed;
+    bottom: 36px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: rgba(255,220,130,0.0);
+    letter-spacing: 0.15em;
+    transition: color 2.5s;
+    z-index: 25;
+    pointer-events: none;
+    text-shadow: 0 0 30px rgba(255,180,60,0.6);
+  }
+  .mensaje-final.visible { color: rgba(255,220,130,0.85); }
+
+  /* ─── BOTÓN CERRAR ─── */
+  .btn-cerrar {
+    position: fixed;
+    top: 18px; right: 18px;
+    z-index: 30;
+    background: rgba(30,15,5,0.75);
+    border: 1px solid rgba(212,168,67,0.35);
+    color: rgba(212,168,67,0.75);
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    backdrop-filter: blur(4px);
+  }
+  .btn-cerrar:hover { background:rgba(120,20,20,0.8); color:#fff; border-color:rgba(212,168,67,0.6); }
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:600px){
+    .carta{ padding:40px 24px 36px; }
+    .carta-titulo{ font-size:40px; }
+    .carta-cuerpo{ font-size:16px; }
+    .luna-wrapper{ top:24px; right:24px; }
+    .luna{ width:80px; height:80px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="via-lactea"></div>
+
+<!-- LUNA -->
+<div class="luna-wrapper">
+  <div class="luna"></div>
+  <div class="luna-reflejo"></div>
+</div>
+
+<!-- PAISAJE / SILUETA BOSQUE -->
+<div class="paisaje">
+  <svg viewBox="0 0 1440 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- suelo -->
+    <rect x="0" y="180" width="1440" height="40" fill="#0d0e08"/>
+    <!-- árboles izquierda -->
+    <polygon points="0,180 30,80 60,180"   fill="#080c06"/>
+    <polygon points="40,180 80,60 120,180" fill="#0a0e07"/>
+    <polygon points="100,180 140,40 180,180" fill="#060a05"/>
+    <polygon points="160,180 195,90 230,180" fill="#090d06"/>
+    <polygon points="210,180 250,55 290,180" fill="#070b05"/>
+    <!-- árboles derecha -->
+    <polygon points="1260,180 1295,85 1330,180" fill="#080c06"/>
+    <polygon points="1290,180 1330,50 1370,180" fill="#0a0e07"/>
+    <polygon points="1350,180 1390,70 1430,180" fill="#060a05"/>
+    <polygon points="1400,180 1440,88 1440,180" fill="#090d06"/>
+    <!-- colinas fondo -->
+    <path d="M200,180 Q400,120 600,150 Q800,120 1000,160 Q1200,130 1440,145 L1440,220 L0,220Z" fill="#0b0c07"/>
+  </svg>
+</div>
+
+<!-- FOGATA -->
+<div class="fogata-wrapper">
+  <div class="llamas">
+    <div class="llama llama-2"></div>
+    <div class="llama llama-3"></div>
+    <div class="llama llama-1"></div>
+    <div class="llama llama-4"></div>
+  </div>
+  <div class="brasas"></div>
+  <div class="troncos"></div>
+</div>
+<div class="fogata-halo"></div>
+
+<!-- ═══ SOBRE ═══ -->
+<div class="escena-sobre" id="escenaSobre">
+  <div class="sobre-wrapper" onclick="abrirCarta()" role="button" aria-label="Abrir carta">
+    <div class="sobre-body"></div>
+    <div class="solapa-left"></div>
+    <div class="solapa-right"></div>
+    <div class="solapa-bottom"></div>
+    <div class="solapa-top"></div>
+    <div class="sobre-borde"></div>
+    <div class="sello">
+      <svg viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17 5 C17 5, 13 9, 13 13 C13 16 15 17 17 17 C19 17 21 16 21 13 C21 9 17 5 17 5Z" fill="rgba(255,210,210,0.75)"/>
+        <path d="M9 15 C9 15, 7 19, 9 22 C11 25 14 24 16 22 C17 20 17 17 17 17 C15 17 11 18 9 15Z" fill="rgba(255,190,190,0.65)"/>
+        <path d="M25 15 C25 15, 27 19, 25 22 C23 25 20 24 18 22 C17 20 17 17 17 17 C19 17 23 18 25 15Z" fill="rgba(255,190,190,0.65)"/>
+        <path d="M17 17 C17 17, 15 20, 16 24 C17 27 19 27 20 24 C21 20 17 17 17 17Z" fill="rgba(255,170,170,0.7)"/>
+        <circle cx="17" cy="17" r="2.5" fill="rgba(255,230,230,0.9)"/>
+      </svg>
+    </div>
+    <div class="sobre-label">Para Bruna…</div>
+  </div>
+  <div class="leyenda">Toca para abrir</div>
+</div>
+
+<!-- ═══ CARTA ═══ -->
+<div class="carta-escena" id="cartaEscena">
+  <div class="carta">
+    <!-- SVG ornamentos esquinas -->
+    <svg class="orn orn-tl" viewBox="0 0 38 38"><path d="M2 2 L2 20 M2 2 L20 2"/><path d="M2 2 L10 10" opacity=".5"/><circle cx="2" cy="2" r="1.8" fill="#8b6a14"/><path d="M8 2 C8 5,5 8,2 8" fill="none"/></svg>
+    <svg class="orn orn-tr" viewBox="0 0 38 38"><path d="M2 2 L2 20 M2 2 L20 2"/><path d="M2 2 L10 10" opacity=".5"/><circle cx="2" cy="2" r="1.8" fill="#8b6a14"/><path d="M8 2 C8 5,5 8,2 8" fill="none"/></svg>
+    <svg class="orn orn-bl" viewBox="0 0 38 38"><path d="M2 2 L2 20 M2 2 L20 2"/><path d="M2 2 L10 10" opacity=".5"/><circle cx="2" cy="2" r="1.8" fill="#8b6a14"/><path d="M8 2 C8 5,5 8,2 8" fill="none"/></svg>
+    <svg class="orn orn-br" viewBox="0 0 38 38"><path d="M2 2 L2 20 M2 2 L20 2"/><path d="M2 2 L10 10" opacity=".5"/><circle cx="2" cy="2" r="1.8" fill="#8b6a14"/><path d="M8 2 C8 5,5 8,2 8" fill="none"/></svg>
+
+    <div class="carta-fecha" id="cartaFecha"></div>
+
+    <div class="carta-titulo">Querida Bruna…</div>
+    <div class="carta-sub"><span>✦</span> con todo mi amor <span>✦</span></div>
+
+    <div class="divisor">❧</div>
+
+    <div class="carta-cuerpo" id="textoCarta"></div>
+
+    <div class="carta-firma" id="cartaFirma">
+      <div class="carta-firma-linea"></div>
+      <span class="carta-firma-texto">— Lucas Santos</span>
+    </div>
+  </div>
+</div>
+
+<!-- Mensaje final -->
+<div class="mensaje-final" id="mensajeFinal">❤ Siempre tuyo</div>
+
+<button class="btn-cerrar" id="btnCerrar" onclick="cerrarCarta()">✕</button>
+
+<script>
+/* ═══ CONFIGURA AQUÍ ═══ */
+const TEXTO = `No soy muy bueno con las palabras, pero aun así quería sentarme a escribirte algo sincero… algo que no se diga a la ligera.
+
+“Me siento el hombre más afortunado del mundo, y al mismo tiempo, el mas idiota. Vos me confundes y juegas conmigo como nadie mas lo hace. Espero no volver a hacer el ridículo nunca mas, pero de alguna manera, creo que sí lo haré.”
+
+Y la verdad… más o menos así me siento contigo.
+
+Hay días en los que todo parece seguir su rumbo, como si el tiempo hiciera su trabajo… pero de vez en cuando, sin avisar, te extraño. No de una forma escandalosa ni desesperada, sino de esa manera silenciosa que se mete en los pensamientos cuando uno menos lo espera.
+
+He tenido tiempo para pensar, quizá más del que necesitaba… y no puedo evitar mirar atrás y darme cuenta de todos los errores que cometí. Lamento de verdad muchas cosas, especialmente no haber sabido entenderte mejor, no haberme tomado el tiempo de conocerte como realmente merecías. Eso es algo que pesa más de lo que imaginaba.
+
+A pesar de todo, hay algo que no cambió… y es que te sigo queriendo. No sé si de la misma forma, o si el tiempo lo transformó en algo distinto, pero lo que siento sigue estando ahí, firme, recordándome lo importante que fuiste —y que sos— para mí.
+
+Significás mucho más de lo que alguna vez supe decir con palabras.
+
+También quiero agradecerte… por esta oportunidad. Puede que sea pequeña, puede que llegue tarde, pero para mí significa más de lo que parece. Gracias por darme este momento para poder decir lo que siento sin guardármelo otra vez.
+
+Y gracias, también, por dejarme hacer algo que siempre quise… mandarte flores. Puede sonar simple, pero para mí era una de esas cosas que uno se guarda con ilusión, esperando el momento correcto. Y aunque todo haya cambiado, al menos esta vez pude hacerlo.
+
+No espero respuestas, ni promesas, ni volver atrás… solo quería que lo supieras, de la manera más honesta que me sale.
+`;
+
+const FIRMA          = "Lucas Santos";     // ← cambia esto
+const MENSAJE_FINAL  = "❤ Siempre tuyo"; // ← mensaje final
+
+/* ─── FECHA AUTOMÁTICA ─── */
+const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const hoy = new Date();
+document.getElementById("cartaFecha").textContent =
+  `${hoy.getDate()} de ${meses[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+
+document.querySelector(".carta-firma-texto").textContent = `— ${FIRMA}`;
+document.getElementById("mensajeFinal").textContent = MENSAJE_FINAL;
+
+/* ─── CANVAS ESTRELLAS ─── */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+let W, H, stars = [];
+
+function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+resize();
+window.addEventListener("resize", resize);
+
+class Star {
+  constructor() { this.reset(true); }
+  reset(rand) {
+    this.x = Math.random() * W;
+    this.y = rand ? Math.random() * H * 0.75 : Math.random() * H * 0.75;
+    this.r = Math.random() * 1.2 + 0.2;
+    this.phase = Math.random() * Math.PI * 2;
+    this.speed = Math.random() * 0.008 + 0.003;
+    this.base  = Math.random() * 0.6 + 0.2;
+  }
+  draw() {
+    this.phase += this.speed;
+    const a = this.base + Math.sin(this.phase) * 0.3;
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.fillStyle = Math.random() < 0.03
+      ? `hsl(${40+Math.random()*20},80%,90%)`  // cálida
+      : "white";
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 200; i++) stars.push(new Star());
+
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+  stars.forEach(s => s.draw());
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* ─── CHISPAS ─── */
+function crearChispa() {
+  const c = document.createElement("div");
+  c.className = "chispa";
+  c.style.cssText = `
+    left:${50 + (Math.random()-0.5)*6}%;
+    bottom:${80 + Math.random()*10}px;
+    --dx:${(Math.random()-0.5)*40}px;
+    animation-duration:${0.8+Math.random()*1.4}s;
+    animation-delay:${Math.random()*0.5}s;
+    opacity:${0.5+Math.random()*0.5};
+    background:hsl(${30+Math.random()*30},100%,${65+Math.random()*20}%);
+  `;
+  document.body.appendChild(c);
+  setTimeout(() => c.remove(), 2500);
+}
+setInterval(crearChispa, 280);
+
+/* ─── ESCRITURA ─── */
+let idx = 0;
+
+function escribir() {
+  if (idx >= TEXTO.length) {
+    document.querySelector(".cursor")?.remove();
+    document.getElementById("cartaFirma").classList.add("visible");
+    setTimeout(() => {
+      document.getElementById("mensajeFinal").classList.add("visible");
+    }, 1400);
+    return;
+  }
+  const el = document.getElementById("textoCarta");
+  el.querySelector(".cursor")?.remove();
+  el.textContent += TEXTO.charAt(idx);
+  idx++;
+  const cur = document.createElement("span");
+  cur.className = "cursor";
+  el.appendChild(cur);
+
+  const ch = TEXTO.charAt(idx - 1);
+  const delay = ch === "\n" ? 80 : /[.,;:!?—]/.test(ch) ? 60 : 8;
+  setTimeout(escribir, delay);
+}
+
+/* ─── ABRIR / CERRAR ─── */
+let abierta = false;
+
+function abrirCarta() {
+  if (abierta) return;
+  abierta = true;
+
+  const s = document.getElementById("escenaSobre");
+  s.style.opacity = "0";
+  s.style.transform = "scale(0.9)";
+
+  setTimeout(() => {
+    s.style.display = "none";
+    document.getElementById("cartaEscena").style.display = "flex";
+    document.getElementById("btnCerrar").style.display = "flex";
+    setTimeout(escribir, 700);
+  }, 700);
+}
+
+function cerrarCarta() {
+  const s = document.getElementById("escenaSobre");
+  document.getElementById("cartaEscena").style.display = "none";
+  document.getElementById("btnCerrar").style.display = "none";
+  document.getElementById("mensajeFinal").classList.remove("visible");
+
+  s.style.display = "flex";
+  requestAnimationFrame(() => { s.style.opacity="1"; s.style.transform="scale(1)"; });
+
+  idx = 0; abierta = false;
+  document.getElementById("textoCarta").textContent = "";
+  document.getElementById("cartaFirma").classList.remove("visible");
+}
+</script>
+</body>
+</html>
